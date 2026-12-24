@@ -18,11 +18,23 @@
 
 (defsystem "cl-stack-osqp/tests"
   :depends-on ("cl-stack-osqp"
+               "cffi"
                (:version "rove" "0.15.1"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
-               (:file "smoke-test"))
+               (:file "smoke-test")
+               (:file "support")
+               (:file "fixtures-test")
+               (:file "raw-test")
+               (:file "handle-test")
+               (:file "settings-test")
+               (:file "solve-test")
+               (:file "certificates-test")
+               (:file "limits-test")
+               (:file "updates-test")
+               (:file "conditions-test")
+               (:file "generated-test"))
   :perform (test-op (o c)
-             (unless (symbol-call :rove :run c)
-               (error "tests failed for ~A" (component-name c)))))
+                    (unless (symbol-call :rove :run c)
+                      (error "tests failed for ~A" (component-name c)))))
