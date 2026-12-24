@@ -4,7 +4,7 @@
 ;;; and opened at ASDF load, and the library answers a call.
 
 (deftest library-is-loaded
-  (ok (asdf-native:native-library-loaded-path "cl-stack-osqp" "osqp")
+  (ok (asdf-native:library-loaded-path "cl-stack-osqp" "osqp")
       "the native-library component recorded the path it loaded")
   (ok (cffi:foreign-symbol-pointer "osqp_version")
       "osqp_version is a symbol of the loaded library"))
