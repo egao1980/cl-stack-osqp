@@ -11,7 +11,14 @@
                ;; $CL_STACK_OSQP_NATIVE, native/ (overlay), lib/<os>-<arch>/ (checkout).
                ;; Not optional and no :system fall-back: the binding is written for
                ;; this OSQP version and build, so a missing library is an error at load.
-               (:native-library "osqp" :env "CL_STACK_OSQP_NATIVE"))
+               (:native-library "osqp" :env "CL_STACK_OSQP_NATIVE")
+               (:file "macros")
+               (:file "conditions")
+               (:file "raw")
+               (:file "handle")
+               (:file "settings")
+               (:file "setup")
+               (:file "solve"))
   :in-order-to ((test-op (test-op "cl-stack-osqp/tests")))
   ;; Overlays: lib/<os>-<arch>/ per platform, from the :native-library component.
   :properties (:cl-repo (:provides ("cl-stack-osqp"))))
