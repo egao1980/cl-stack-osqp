@@ -1,0 +1,47 @@
+cl-stack-osqp bundles shared libraries of the OSQP solver, built from the
+upstream source and distributed as platform overlays of the package. The Lisp
+code of the binding is under the MIT license (LICENSE). The bundled library is
+not: it is under the licences below, whose texts are in LICENSES/.
+
+OSQP
+  Source:   https://github.com/osqp/osqp, release tag v1.0.0
+  Archive:  https://github.com/osqp/osqp/archive/refs/tags/v1.0.0.tar.gz
+            3265246 bytes
+            SHA-256 dd6a1c2e7e921485697d5e7cdeeb043c712526c395b3700601f51d472a7d8e48
+  Licence:  Apache License 2.0 (LICENSES/Apache-2.0.txt, the LICENSE file of
+            that tag)
+  The NOTICE file of that tag reads:
+
+    OSQP
+    Copyright (c) 2019 Bartolomeo Stellato, Goran Banjac, Paul Goulart, Stephen Boyd
+
+    This product includes software developed at Stanford University and at the University of Oxford.
+
+    The following external modules are included in this software library
+
+    QDLDL
+    Copyright (c) 2018, Paul Goulart, Bartolomeo Stellato, Goran Banjac.
+
+    AMD
+    Copyright (c) 1996-2015, Timothy A. Davis, Patrick R. Amestoy, and Iain S. Duff.
+
+QDLDL (compiled into the library)
+  Source:   https://github.com/osqp/qdldl, release tag v0.1.8, the tag OSQP
+            v1.0.0 names in algebra/_common/lin_sys/qdldl/qdldl.cmake
+  Archive:  https://github.com/osqp/qdldl/archive/refs/tags/v0.1.8.tar.gz
+            21149 bytes
+            SHA-256 ecf113fd6ad8714f16289eb4d5f4d8b27842b6775b978c39def5913f983f6daa
+  Licence:  Apache License 2.0 (LICENSES/Apache-2.0.txt)
+  Copyright (c) 2018, Paul Goulart, Bartolomeo Stellato, Goran Banjac.
+
+AMD (compiled into the library; part of the OSQP source archive, under
+algebra/_common/lin_sys/qdldl/amd)
+  Licence:  BSD 3-clause (LICENSES/AMD-BSD-3-Clause.txt, the LICENSE file of
+            that directory)
+  Copyright (c) 1996-2015, Timothy A. Davis, Patrick R. Amestoy, and Iain S. Duff.
+
+The library is built by scripts/build-osqp.sh and scripts/build-osqp.ps1, which
+check both archives against the hashes above before unpacking them. The source
+is not modified. Build options: a shared library, the built-in algebra, double
+precision, 64-bit OSQPInt, printing and profiling on, the Ctrl-C handler off,
+code generation off, no demo, no tests.

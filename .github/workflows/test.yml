@@ -1,0 +1,100 @@
+name: Test
+
+# Run by hand only while CI is on demand (egao1980/cl-repository#537). When
+# that ends, add:  push: {branches: [main]}  and  pull_request:
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: cl-stack-osqp-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SBCL_VERSION: 2.6.7
+  ROSWELL_VERSION: "26.02.116"
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  # macOS: self-hosted first, hosted when the Mac is away or for a fork's pull
+  # request (cl-repository#253, #255). Rules: cl-repository
+  # .github/actions/macos-runner.
+  route:
+    runs-on: ubuntu-latest
+    outputs:
+      map: ${{ steps.mac.outputs.map }}
+    steps:
+      - id: mac
+        uses: egao1980/cl-repository/.github/actions/macos-runner@main
+        with:
+          mode: ${{ vars.SELF_HOSTED_MACOS }}
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform_os: linux
+            platform_arch: amd64
+          - os: ubuntu-24.04-arm
+            platform_os: linux
+            platform_arch: arm64
+          - os: macos-latest
+            platform_os: darwin
+            platform_arch: arm64
+          - os: windows-latest
+            platform_os: windows
+            platform_arch: amd64
+
+    needs: route
+    runs-on: ${{ fromJSON(needs.route.outputs.map)[matrix.os] || matrix.os }}
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install build deps (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake curl patchelf
+
+      - name: Install build deps (macOS)
+        if: runner.os == 'macOS'
+        run: brew install cmake || true
+
+      # Keep the staged library per platform; the key changes with the pinned release.
+      - uses: actions/cache@v5
+        id: native
+        with:
+          path: lib
+          key: osqp-${{ matrix.platform_os }}-${{ matrix.platform_arch }}-${{ hashFiles('scripts/build-osqp.sh', 'scripts/build-osqp.ps1') }}
+
+      - name: Build OSQP shared library (Unix)
+        if: runner.os != 'Windows' && steps.native.outputs.cache-hit != 'true'
+        run: |
+          chmod +x scripts/build-osqp.sh
+          ./scripts/build-osqp.sh
+
+      - name: Build OSQP shared library (Windows)
+        if: runner.os == 'Windows' && steps.native.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          ./scripts/build-osqp.ps1
+
+      - uses: egao1980/cl-repository/.github/actions/setup-lisp@main
+        with:
+          sbcl-version: ${{ env.SBCL_VERSION }}
+          roswell-version: ${{ env.ROSWELL_VERSION }}
+
+      - uses: egao1980/cl-repository/.github/actions/ci@main
+        with:
+          phase: install
+          system: cl-stack-osqp
+
+      - uses: egao1980/cl-repository/.github/actions/ci@main
+        with:
+          phase: test
+          system: cl-stack-osqp
