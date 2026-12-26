@@ -1,8 +1,9 @@
 name: Test
 
-# Run by hand only while CI is on demand (egao1980/cl-repository#537). When
-# that ends, add:  push: {branches: [main]}  and  pull_request:
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 concurrency:
