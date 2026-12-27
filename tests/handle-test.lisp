@@ -67,6 +67,56 @@
              ":verbose is NIL unless given: OSQP prints nothing")
       (osqp:close-osqp o))))
 
+#-(or windows win32 mswindows)
+(defun c-stdout-of (function)
+  "What FUNCTION writes to the C stdout (descriptor 1), as a string."
+  (let ((file (merge-pathnames (format nil "cl-stack-osqp-~36R.txt" (random (expt 36 12) (make-random-state t)))
+                               (uiop:temporary-directory))))
+    (flet ((flush () (cffi:foreign-funcall "fflush" :pointer (cffi:null-pointer) :int)))
+      (unwind-protect
+           (let ((saved (cffi:foreign-funcall "dup" :int 1 :int))
+                 (handle (cffi:foreign-funcall "fopen" :string (uiop:native-namestring file)
+                                                       :string "w" :pointer)))
+             (finish-output)
+             (flush)
+             (unwind-protect
+                  (progn
+                    (cffi:foreign-funcall "dup2" :int (cffi:foreign-funcall "fileno" :pointer handle :int)
+                                                 :int 1 :int)
+                    (funcall function)
+                    (flush))
+               (cffi:foreign-funcall "dup2" :int saved :int 1 :int)
+               (cffi:foreign-funcall "close" :int saved :int)
+               (cffi:foreign-funcall "fclose" :pointer handle :int))
+             (uiop:read-file-string file))
+        (delete-file file)))))
+
+;;; cl-stack-osqp#2: these lines went to the C stdout with :VERBOSE off. Not on
+;;; Windows: the library has a C runtime of its own there, out of reach.
+(deftest nothing-on-the-c-stdout
+  #+(or windows win32 mswindows)
+  (skip "the C stdout of the library cannot be redirected from here on Windows")
+  #-(or windows win32 mswindows)
+  (progn
+    (ok (search "OSQP" (c-stdout-of (lambda () (osqp:close-osqp (make-problem *free-qp* :verbose t)))))
+        "the capture works: a verbose setup prints")
+    (ok (equal "" (c-stdout-of
+                   (lambda ()
+                     (osqp:with-osqp (o :q '(-2 0) :p-start '(0 1 2) :p-index '(0 1) :p-value '(2 2)
+                                        :settings '(:polishing t))
+                       (osqp:solve o)))))
+        "polishing with no active constraint")
+    (ok (equal "" (c-stdout-of
+                   (lambda ()
+                     (signalled 'osqp:osqp-error
+                                (lambda () (make-problem *free-qp* :max-iter -1)))
+                     (osqp:with-osqp (o :q '(-2 0) :p-start '(0 1 2) :p-index '(0 1) :p-value '(2 2))
+                       (signalled 'osqp:osqp-error
+                                  (lambda () (osqp:update-settings o :alpha 5)))
+                       (signalled 'osqp:osqp-error
+                                  (lambda () (osqp:update-matrices o :p-value '(-9 -9))))))))
+        "refused calls")))
+
 (deftest make-osqp-copies-its-arguments
   ;; OSQP copies the data at setup, so the sequences given stay the caller's
   ;; and may change afterwards.

@@ -41,7 +41,10 @@ algebra/_common/lin_sys/qdldl/amd)
   Copyright (c) 1996-2015, Timothy A. Davis, Patrick R. Amestoy, and Iain S. Duff.
 
 The library is built by scripts/build-osqp.sh and scripts/build-osqp.ps1, which
-check both archives against the hashes above before unpacking them. The source
-is not modified. Build options: a shared library, the built-in algebra, double
+check both archives against the hashes above before unpacking them. Then
+scripts/quiet-osqp.cmake changes three files of OSQP, and marks each of them:
+src/polish.c, src/error.c and include/private/printing.h, so that OSQP prints
+nothing unless its setting verbose is on. QDLDL and AMD are not modified. Build
+options: a shared library, the built-in algebra, double
 precision, 64-bit OSQPInt, printing and profiling on, the Ctrl-C handler off,
 code generation off, no demo, no tests.

@@ -71,7 +71,7 @@ jobs:
         id: native
         with:
           path: lib
-          key: osqp-${{ matrix.platform_os }}-${{ matrix.platform_arch }}-${{ hashFiles('scripts/build-osqp.sh', 'scripts/build-osqp.ps1') }}
+          key: osqp-${{ matrix.platform_os }}-${{ matrix.platform_arch }}-${{ hashFiles('scripts/build-osqp.sh', 'scripts/build-osqp.ps1', 'scripts/quiet-osqp.cmake') }}
 
       - name: Build OSQP shared library (Unix)
         if: runner.os != 'Windows' && steps.native.outputs.cache-hit != 'true'

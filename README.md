@@ -109,6 +109,13 @@ signals, every setting is as it was, `:rho` included. One case is OSQP's and
 not the binding's: if `osqp_update_rho` fails in its factorisation, after it
 stored the new value, the old rho is put back as well as OSQP allows.
 
+**Nothing is printed** unless `:verbose` is on (since 1.0.0.1): OSQP 1.0.0 also
+writes a line for polishing that was not needed and one for each refused call,
+and `scripts/quiet-osqp.cmake` takes these out of the bundled library. What they
+say is in the polish status and in `osqp-error`. With `:verbose t` OSQP reports
+on the C stdout, past every Lisp stream: leave it off in a program that speaks a
+protocol there.
+
 **Statuses are values**, not conditions: `:solved :solved-inaccurate
 :primal-infeasible :primal-infeasible-inaccurate :dual-infeasible
 :dual-infeasible-inaccurate :max-iter-reached :time-limit-reached :non-convex

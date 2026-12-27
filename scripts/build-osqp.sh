@@ -82,6 +82,7 @@ rm -rf "$BUILD"
 mkdir -p "$BUILD/src" "$BUILD/qdldl"
 tar -xzf "$OSQP_TGZ" -C "$BUILD/src" --strip-components=1
 tar -xzf "$QDLDL_TGZ" -C "$BUILD/qdldl" --strip-components=1
+cmake -DSRC="$BUILD/src" -P "$ROOT/scripts/quiet-osqp.cmake"
 
 # The options are the same on every platform: the built-in algebra (QDLDL and
 # AMD compiled in, one library file), doubles, 64-bit OSQPInt (upstream's

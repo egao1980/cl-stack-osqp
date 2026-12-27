@@ -1,5 +1,5 @@
 (defsystem "cl-stack-osqp"
-  :version "1.0.0.0"
+  :version "1.0.0.1"
   :description "CFFI binding and native overlays for the OSQP quadratic programming solver"
   :author "Nikolai Matiushev"
   :license "MIT"
