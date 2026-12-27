@@ -89,6 +89,8 @@ if (Get-Command ninja -ErrorAction SilentlyContinue) {
   $env:CL = "/MP $($env:CL)"
 }
 
+cmake "-DSRC=$($Src -replace '\\', '/')" -P (Join-Path $PSScriptRoot "quiet-osqp.cmake")
+if ($LASTEXITCODE -ne 0) { throw "quiet-osqp.cmake failed" }
 Write-Host "==> cmake/build OSQP $OsqpVersion -> $Out"
 # Static C runtime (/MT): the DLL then needs no vcruntime140 DLL, which a clean
 # Windows does not have. The options are the same on every platform: the
